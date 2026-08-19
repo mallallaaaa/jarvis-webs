@@ -5,6 +5,7 @@ invece di inventare una risposta.
 """
 
 import ollama
+import subprocess
 import time
 from datetime import datetime
 from ddgs import DDGS
@@ -13,6 +14,9 @@ import numpy as np
 from faster_whisper import WhisperModel
 
 MODEL = "qwen3:4b"
+
+# Configurazione della sintesi vocale (TTS)
+TTS_VOICE = "Alice"  # cambia con la voce italiana che hai tu (verifica con: say -v '?' | grep it_IT)
 
 # Configurazione della trascrizione vocale (STT)
 STT_MODEL_SIZE = "tiny"   # il piu' leggero; passa a "base" se serve piu' precisione
@@ -201,6 +205,14 @@ def strip_thinking_leakage(text: str) -> str:
         return text.split("</think>")[-1].strip()
     return text
 
+ 
+def speak(text: str) -> None:
+    """Fa pronunciare il testo al Mac usando il comando 'say' di sistema.
+    subprocess.run() esegue un comando come se lo scrivessi tu nel terminale,
+    ma dal codice Python. Il programma ASPETTA che la voce finisca di parlare
+    prima di continuare (comportamento sincrono, adatto a una conversazione
+    a turni come la nostra)."""
+    subprocess.run(["say", "-v", TTS_VOICE, text])
 
 def record_and_transcribe() -> str:
     """Registra dal microfono per RECORD_DURATION secondi e restituisce
@@ -317,6 +329,7 @@ def chat_loop():
             simulate_typing(reply_text)
 
         messages.append({"role": "assistant", "content": reply_text})
+        speak(reply_text)
 
 
 if __name__ == "__main__":
